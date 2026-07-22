@@ -1,0 +1,21 @@
+# Ejemplo genericizado — ver docs/automation.md para el diseño completo.
+# Instalar en /etc/cron.d/homelab-ops (correr como root evita el bug de
+# pam_loginuid.so con usuarios de servicio con contraseña bloqueada en
+# Ubuntu Server 24.04+ — ver docs/automation.md).
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LANG=C.UTF-8
+LC_ALL=C.UTF-8
+
+# Snapshot del array de storage cada 6 horas
+0 */6 * * * root /opt/homelab-ops/bin/snapshot.sh >> /var/log/homelab-ops/snapshot.log 2>&1
+
+# Backup frío semanal, domingos 03:00
+0 3 * * 0 root /opt/homelab-ops/bin/weekly-backup.sh >> /var/log/homelab-ops/backup.log 2>&1
+
+# Ciclo de health checks cada 5 minutos
+*/5 * * * * root /opt/homelab-ops/bin/run-checks.sh >> /var/log/homelab-ops/checks.log 2>&1
+
+# Resumen diario de alertas, 09:00
+0 9 * * * root /opt/homelab-ops/bin/daily-summary.sh >> /var/log/homelab-ops/summary.log 2>&1

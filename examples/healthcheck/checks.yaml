@@ -1,0 +1,31 @@
+# Ejemplo ilustrativo — ver docs/monitoring.md para el diseño completo.
+# Declara QUÉ chequear y con qué umbral; un runner (no incluido en este repo
+# de muestra) recorre esta lista y evalúa cada entrada según su "type".
+
+checks:
+  - name: storage-array-usage
+    type: disk_usage
+    target: /mnt/storage
+    warn_pct: 80
+    crit_pct: 90
+
+  - name: weekly-backup-freshness
+    type: last_success
+    target: weekly-backup
+    max_age_hours: 168 # 7 días
+
+  - name: snapshot-freshness
+    type: last_success
+    target: storage-snapshot
+    max_age_hours: 8 # corre cada 6h, margen de 2h
+
+  - name: internal-web-service
+    type: http
+    target: http://svc01.lan/health
+    timeout_seconds: 5
+    expect_status: 200
+
+  - name: nas-smart-status
+    type: smart_health
+    target: /dev/disk/by-id/example-disk-0
+    fail_on: [Pre-fail, Failed]
